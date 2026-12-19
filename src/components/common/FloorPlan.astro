@@ -1,16 +1,16 @@
 ---
 // Floor plan drawn from the same layout file the 3D model is built from.
 // Each room links to its stop; scroll.ts highlights the room in view.
-import house from "../data/house.json";
-import { stops } from "../data/stops";
+import house from "../../data/house.json";
+import { stops } from "../../data/stops";
 
 type Props = { variant?: "large" | "mini" };
 const { variant = "large" } = Astro.props;
 const { w, d } = house.footprint;
-const titles = Object.fromEntries(stops.map((stop) => [stop.slug, stop.title.replace(/^The /, "")]));
+const titles = Object.fromEntries(stops.map((stop: { slug: string; title: string }) => [stop.slug, stop.title.replace(/^The /, "")]));
 // The model's y axis runs from the front of the house to the back; the plan puts the front at the bottom.
-const rooms = house.rooms.map((room) => ({ ...room, top: d - room.y - room.d, title: titles[room.slug] ?? room.slug }));
-const baths = house.baths.map((bath) => ({ ...bath, top: d - bath.y - bath.d }));
+const rooms = house.rooms.map((room: { slug: string; x: number; y: number; w: number; d: number }) => ({ ...room, top: d - room.y - room.d, title: titles[room.slug] ?? room.slug }));
+const baths = house.baths.map((bath: { x: number; y: number; w: number; d: number }) => ({ ...bath, top: d - bath.y - bath.d }));
 ---
 
 <nav class:list={["plan", `plan--${variant}`]} aria-label={variant === "mini" ? "Jump to a room" : "Floor plan"}>

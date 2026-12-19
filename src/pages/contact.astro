@@ -1,0 +1,73 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+---
+
+<Base title="Contact us" description="Get in touch with Alden Manor, Islamabad.">
+  <main id="content" style="padding-top: 10vh; max-width: 1000px; margin: 0 auto var(--gutter);">
+    <div class="hero" style="margin-bottom: var(--gutter);">
+      <p class="eyebrow">Get in touch</p>
+      <h1>Contact Alden Manor</h1>
+      <p class="hero__text">
+        Have a question or a special request? We would be delighted to hear from you.
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 420px; gap: var(--gutter); align-items: start;">
+      <form id="contact-form" class="contact-form" novalidate>
+        <div class="field">
+          <label for="contact-name" class="field-label">Your name</label>
+          <input type="text" id="contact-name" name="name" required placeholder="Your name" />
+        </div>
+        <div class="field" style="margin-top: var(--gutter);">
+          <label for="contact-email" class="field-label">Email address</label>
+          <input type="email" id="contact-email" name="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field" style="margin-top: var(--gutter);">
+          <label for="contact-subject" class="field-label">Subject</label>
+          <input type="text" id="contact-subject" name="subject" placeholder="Subject" />
+        </div>
+        <div class="field" style="margin-top: var(--gutter);">
+          <label for="contact-message" class="field-label">Message</label>
+          <textarea id="contact-message" name="message" rows="5" placeholder="How can we help you?"></textarea>
+        </div>
+        <div style="margin-top: var(--gutter); padding-top: var(--gutter); border-top: 1px solid var(--line);">
+          <button type="submit" class="button" style="width: 100%;">Send message</button>
+        </div>
+      </form>
+
+      <div>
+        <h2 style="font-family: var(--serif); font-size: 1.5rem; margin: 0 0 14px 0;">Visit us</h2>
+        <address class="location__address" style="font-style: normal; font-weight: 600; line-height: 1.6; margin-bottom: 20px;">
+          {site.address.map((line: string) => (
+            <div>{line}</div>
+          ))}
+        </address>
+        <p style="margin: 0 0 10px 0;">
+          <strong>Email:</strong> <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+        <p style="margin: 0 0 10px 0;">
+          <strong>Phone:</strong> <a href={`tel:${site.phone}`}>{site.phone}</a>
+        </p>
+        <p style="margin: 0 0 20px 0;">
+          <strong>Check-in:</strong> {site.checkIn}<br />
+          <strong>Check-out:</strong> {site.checkOut}
+        </p>
+        <a href={site.mapsUrl} class="button" rel="noopener" target="_blank" style="width: auto;">Open in Maps</a>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  const form = document.getElementById("contact-form") as HTMLFormElement | null;
+  if (form) {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+      console.log("Contact message (not yet submitted to backend):", data);
+      alert("Your message has been noted. The contact form will be connected to the backend soon.");
+    });
+  }
+</script>

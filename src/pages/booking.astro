@@ -1,0 +1,169 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+---
+
+
+<Base title="Book a stay" description="Book your stay at Alden Manor, Islamabad.">
+  <main id="content" style="padding-top: 10vh; max-width: 640px; margin: 0 auto var(--gutter);">
+    <div class="hero" style="margin-bottom: var(--gutter);">
+      <p class="eyebrow">Reservation</p>
+      <h1>Book your stay</h1>
+      <p class="hero__text">
+        Reserve a room at Alden Manor, Islamabad. All prices are per night in PKR and include breakfast.
+      </p>
+    </div>
+
+    <form id="booking-form" class="booking-form" novalidate>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter);">
+        <div class="field">
+          <label for="first-name" class="field-label">First name</label>
+          <input type="text" id="first-name" name="firstName" required placeholder="First name" />
+        </div>
+        <div class="field">
+          <label for="last-name" class="field-label">Last name</label>
+          <input type="text" id="last-name" name="lastName" required placeholder="Last name" />
+        </div>
+      </div>
+      <div class="field" style="margin-top: var(--gutter);">
+        <label for="email" class="field-label">Email address</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com" />
+      </div>
+      <div class="field" style="margin-top: var(--gutter);">
+        <label for="phone" class="field-label">Phone number</label>
+        <input type="tel" id="phone" name="phone" placeholder="+92 300 0000000" />
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); margin-top: var(--gutter);">
+        <div class="field">
+          <label for="check-in" class="field-label">Check-in</label>
+          <input type="date" id="check-in" name="checkIn" required />
+        </div>
+        <div class="field">
+          <label for="check-out" class="field-label">Check-out</label>
+          <input type="date" id="check-out" name="checkOut" required />
+        </div>
+      </div>
+      <div class="field" style="margin-top: var(--gutter);">
+        <label for="guests" class="field-label">Number of guests</label>
+        <select id="guests" name="guests">
+          <option value="1">1 guest</option>
+          <option value="2" selected>2 guests</option>
+          <option value="3">3 guests</option>
+          <option value="4">4 guests</option>
+        </select>
+      </div>
+      <div class="field" style="margin-top: var(--gutter);">
+        <label for="room" class="field-label">Room category</label>
+        <select id="room" name="room">
+          <option value="deluxe-king">Deluxe King Room — Rs. 18,500 / night</option>
+          <option value="deluxe-twin">Deluxe Twin Room — Rs. 20,500 / night</option>
+          <option value="executive">Executive Room — Rs. 23,500 / night</option>
+          <option value="family">Family Room — Rs. 26,500 / night</option>
+          <option value="signature">Signature Suite — Rs. 32,500 / night</option>
+        </select>
+        <p class="field-hint">Prices are per night in PKR, per room, including breakfast.</p>
+      </div>
+      <div class="field" style="margin-top: var(--gutter);">
+        <label for="special-requests" class="field-label">Special requests</label>
+        <textarea id="special-requests" name="specialRequests" rows="3" placeholder="Anything we should know about your stay?"></textarea>
+      </div>
+
+      <div style="margin-top: var(--gutter); padding-top: var(--gutter); border-top: 1px solid var(--line);">
+        <button type="submit" class="button" style="width: 100%;">Request booking</button>
+      </div>
+
+      <p class="booking-note" style="margin-top: var(--gutter); font-size: 0.85rem; color: var(--ink-2);">
+        <strong>Note:</strong> Online booking will be fully functional once the backend is integrated.
+        Submitting this form currently stores your request locally. A confirmation email will be sent
+        when the booking system is live.
+      </p>
+    </form>
+
+    <p style="margin-top: 6vh; font-size: 0.9rem; color: var(--ink-2);">
+      Prefer to book directly? Email us at <a href={`mailto:${site.email}`}>{site.email}</a> or call
+      <a href={`tel:${site.phone}`}>{site.phone}</a>.
+    </p>
+  </main>
+</Base>
+
+<script>
+  const API_BASE = import.meta.env.PUBLIC_API_URL || "http://localhost:5000";
+
+  const roomSelect = document.getElementById("room") as HTMLSelectElement | null;
+  const urlParams = new URLSearchParams(window.location.search);
+  const roomSlug = urlParams.get("room");
+
+  if (roomSelect && roomSlug) {
+    const option = Array.from(roomSelect.options).find((o: HTMLOptionElement) => o.value === roomSlug);
+    if (option) option.selected = true;
+  }
+
+  const form = document.getElementById("booking-form") as HTMLFormElement | null;
+  if (form) {
+    const note = document.querySelector(".booking-note");
+    if (note) (note as HTMLElement).style.display = "none";
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+      if (!submitBtn) return;
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = "Submitting...";
+      submitBtn.disabled = true;
+
+      try {
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries()) as Record<string, string>;
+
+        const roomSlugValue = data.room;
+        const roomResponse = await fetch(`${API_BASE}/api/rooms`);
+        const rooms = await roomResponse.json();
+        const room = rooms.find((r: { slug: string; _id: string }) => r.slug === roomSlugValue);
+
+        if (!room) {
+          throw new Error("Selected room not found");
+        }
+
+        const firstName = data.firstName || "";
+        const lastName = data.lastName || "";
+        const guestName = `${firstName} ${lastName}`.trim();
+
+        const payload = {
+          roomId: room._id,
+          guestName,
+          guestEmail: data.email,
+          guestPhone: data.phone,
+          numberOfGuests: parseInt(data.guests, 10),
+          checkIn: data.checkIn,
+          checkOut: data.checkOut,
+        };
+
+        const response = await fetch(`${API_BASE}/api/bookings`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error((result as { message?: string }).message || "Booking failed");
+        }
+
+        submitBtn.textContent = "Booking confirmed!";
+        (submitBtn as HTMLElement).style.background = "var(--accent)";
+        alert(`Booking confirmed! Reference: ${(result as { bookingReference?: string }).bookingReference}`);
+        form.reset();
+      } catch (error) {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+        alert(`Booking failed: ${(error as Error).message}`);
+      } finally {
+        setTimeout(() => {
+          submitBtn.textContent = originalText;
+          submitBtn.disabled = false;
+        }, 2000);
+      }
+    });
+  }
+</script>

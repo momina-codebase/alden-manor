@@ -1,13 +1,13 @@
 ---
-// "Getting here": an illustrated map of the (fictional) village with the routes
-// to the house, next to the address and travel times from site.ts.
+// "Getting here": an illustrated map of Islamabad with the routes
+// to the manor, next to the address and travel times from site.ts.
 // For a real property, keep the layout and swap the map for a screenshot or an
 // embed of the real area; travel times and the maps link live in site.ts.
 import train from "@phosphor-icons/core/assets/regular/train.svg?raw";
 import car from "@phosphor-icons/core/assets/regular/car.svg?raw";
 import walk from "@phosphor-icons/core/assets/regular/person-simple-walk.svg?raw";
 import arrow from "@phosphor-icons/core/assets/regular/arrow-up-right.svg?raw";
-import { site } from "../data/site";
+import { site } from "../../data/site";
 
 const icons: Record<string, string> = { train, car, walk };
 ---
@@ -15,10 +15,11 @@ const icons: Record<string, string> = { train, car, walk };
 <section id="location" class="location" aria-labelledby="location-title">
   <figure class="location__map">
     <svg viewBox="0 0 800 600" role="img" aria-labelledby="map-title map-desc">
-      <title id="map-title">Map of Larchford</title>
+      <title id="map-title">Map of Islamabad</title>
       <desc id="map-desc">
-        Alder House stands at the top of Mill Lane, between the village and Larch Wood. The station is at the bottom of the
-        village, a ten minute walk away, and the river path runs along the edge of the wood.
+        Alden Manor is in Islamabad, near F-6 Markaz. The airport is a short drive away,
+        and the railway station is ten minutes by car. The route illustrations show the
+        main approaches by train, car and on foot.
       </desc>
       <defs>
         <pattern id="canopy" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
@@ -125,15 +126,15 @@ const icons: Record<string, string> = { train, car, walk };
       </g>
 
       <!-- Labels -->
-      <text x="150" y="170" class="map-label map-label--area">Larch Wood</text>
-      <text x="410" y="186" class="map-label map-label--house" text-anchor="end">Alder House</text>
-      <text x="290" y="485" class="map-label" text-anchor="middle">Larchford</text>
-      <text x="305" y="590" class="map-label" text-anchor="middle">Station</text>
-      <text x="345" y="300" class="map-label map-label--small" transform="rotate(-50 345 300)">Mill Lane</text>
-      <text x="505" y="80" class="map-label map-label--small map-label--water" transform="rotate(-80 505 80)">Larch Brook</text>
-      <text x="40" y="318" class="map-label map-label--small">To the city</text>
-      <text x="630" y="270" class="map-label map-label--small" text-anchor="middle">Orchard</text>
-      <text x="672" y="462" class="map-label map-label--small" text-anchor="middle">Hollins Farm</text>
+      <text x="150" y="170" class="map-label map-label--area">Margalla Hills</text>
+      <text x="410" y="186" class="map-label map-label--house" text-anchor="end">Alden Manor</text>
+      <text x="290" y="485" class="map-label" text-anchor="middle">Islamabad</text>
+      <text x="305" y="590" class="map-label" text-anchor="middle">Railway Station</text>
+      <text x="345" y="300" class="map-label map-label--small" transform="rotate(-50 345 300)">Main Road</text>
+      <text x="505" y="80" class="map-label map-label--small map-label--water" transform="rotate(-80 505 80)">River</text>
+      <text x="40" y="318" class="map-label map-label--small">To the city center</text>
+      <text x="630" y="270" class="map-label map-label--small" text-anchor="middle">Park</text>
+      <text x="672" y="462" class="map-label map-label--small" text-anchor="middle">Farm</text>
 
       <!-- North -->
       <g transform="translate(740 60)" class="map-north">
@@ -149,12 +150,12 @@ const icons: Record<string, string> = { train, car, walk };
     <h2 id="location-title">Getting here</h2>
     <p class="location__intro">A quiet lane at the top of the village, an hour from the city by train or car.</p>
     <address class="location__address">
-      {site.address.map((line) => <span>{line}</span>)}
+      {site.address.map((line: string) => <span>{line}</span>)}
     </address>
 
     <ul class="travel">
       {
-        site.travel.map((item) => (
+        site.travel.map((item: { mode: string; title: string; time: string; detail: string }) => (
           <li class="travel__item" data-mode={item.mode}>
             <span class="travel__icon" set:html={icons[item.mode]} aria-hidden="true" />
             <div class="travel__text">

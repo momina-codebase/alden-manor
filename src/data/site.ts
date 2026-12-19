@@ -1,42 +1,59 @@
-// Everything a new property needs to change lives in this file and in stops.ts.
-// The brand, the village and every detail below are fictional.
+// Site configuration for Alden Manor, a premium boutique hotel in Islamabad, Pakistan.
+// Replace placeholder contact details with real values before launch.
 
 export const site = {
-  name: "Alder House",
-  tagline: "A five-room bed & breakfast at the edge of Larch Wood",
+  name: "Alden Manor",
+  tagline: "A premium boutique hotel in the heart of Islamabad",
   description:
-    "Alder House is a small bed & breakfast in the village of Larchford: three bedrooms, a lounge with a fireplace and a long breakfast table. Walk through the house in 3D, room by room.",
-  village: "Larchford",
-  email: "stay@example.com",
+    "Alden Manor is a boutique hotel in Islamabad offering elegant rooms and suites, personalised service and a refined stay experience. Explore the property in 3D, room by room.",
+  city: "Islamabad",
+  country: "Pakistan",
 
-  // Where every "Book" button goes. Point it at Booking.com, Airbnb or your own
-  // booking engine. Rooms can override it with their own `bookingUrl`.
-  bookingUrl: "https://booking.example.com/alder-house",
+  // Placeholder contact details. Replace with real values before launch.
+  email: "stay@aldenmanor.example",
+  phone: "+92 51 000 0000",
 
-  // Shown in the "Getting here" section. Replace mapsUrl with a link from
-  // Google Maps or Apple Maps ("Share" > "Copy link") for the real address.
-  address: ["Alder House", "Mill Lane", "Larchford"],
-  mapsUrl: "https://maps.example.com/?q=Alder+House+Larchford",
+  // Where every "Book" button goes. Point it at your booking engine or the backend /api/bookings endpoint.
+  bookingUrl: "https://booking.example.com/alden-manor",
+
+  // Shown in the "Getting here" section. Replace mapsUrl with a real Google Maps / Apple Maps share link.
+  address: ["Alden Manor", "Islamabad", "Pakistan"],
+  mapsUrl: "https://maps.example.com/?q=Alden+Manor+Islamabad",
+
   travel: [
-    { mode: "train", title: "By train", time: "1 hr", detail: "From the city to Larchford, then a 10 minute walk up Mill Lane. We can meet you at the station." },
-    { mode: "car", title: "By car", time: "1 hr 15", detail: "Leave the main road at the Larchford sign. Free parking for every room, behind the hedge." },
-    { mode: "walk", title: "On foot", time: "5 min", detail: "To the edge of Larch Wood and the river path. The village bakery is 8 minutes away." },
+    {
+      mode: "car",
+      title: "By car",
+      time: "20 min",
+      detail: "From Islamabad International Airport. Complimentary parking is available for every guest.",
+    },
+    {
+      mode: "train",
+      title: "By train",
+      time: "10 min",
+      detail: "From Islamabad Railway Station. We can arrange a pickup on request.",
+    },
+    {
+      mode: "walk",
+      title: "On foot",
+      time: "5 min",
+      detail: "From F-6 Markaz and nearby dining and shopping options.",
+    },
   ],
 
-  checkIn: "3 pm to 8 pm",
-  checkOut: "by 11 am",
-  breakfast: "7:30 to 10:30, served at the long table",
-  currency: "EUR",
+  checkIn: "3 pm to 10 pm",
+  checkOut: "by 12 pm",
+  breakfast: "7:00 to 10:30, served in the dining room",
+  currency: "PKR",
 } as const;
 
 export function bookingLink(room?: { slug: string; bookingUrl?: string }) {
-  if (room?.bookingUrl) return room.bookingUrl;
-  if (!room) return site.bookingUrl;
-  return `${site.bookingUrl}?room=${encodeURIComponent(room.slug)}`;
+  if (!room) return "/booking";
+  return `/booking?room=${encodeURIComponent(room.slug)}`;
 }
 
 export function formatPrice(amount: number) {
-  return new Intl.NumberFormat("en-GB", {
+  return new Intl.NumberFormat("en-PK", {
     style: "currency",
     currency: site.currency,
     maximumFractionDigits: 0,

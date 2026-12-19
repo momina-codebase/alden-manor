@@ -2,6 +2,12 @@
 // Coordinates are in metres, in the same system as house.json and the Blender
 // script: x runs along the front of the house, y from the front to the back,
 // z up. The camera sits at `camera` and looks at `target`.
+//
+// Room pricing now lives in src/data/rooms.ts (the single source of truth,
+// ready to be replaced by MongoDB API data). Prices here are looked up from
+// that catalogue so they are never duplicated.
+
+import { getRoom } from "./rooms";
 
 type Point = [x: number, y: number, z: number];
 
@@ -16,7 +22,7 @@ export type Stop = {
   photo?: string;
   facts?: string[];
   amenities?: string[];
-  /** Price per night, from */
+  /** Price per night, from PKR (looked up from src/data/rooms.ts) */
   price?: number;
   bookingUrl?: string;
 };
@@ -24,23 +30,26 @@ export type Stop = {
 export const stops: Stop[] = [
   {
     slug: "arrival",
-    camera: [-1, -16, 3.2], target: [3, 4, 2.4],
+    camera: [-1, -16, 3.2],
+    target: [3, 4, 2.4],
     kind: "intro",
-    eyebrow: "Larchford",
-    title: "A quiet house at the edge of the wood",
-    text: "Three bedrooms, a fire in the lounge and breakfast at one long table. Scroll to walk through the house, room by room.",
+    eyebrow: "Islamabad",
+    title: "A quiet manor at the edge of the city",
+    text: "Elegant rooms and suites, personalised service and a refined stay in the heart of Islamabad. Scroll to walk through the manor, room by room.",
   },
   {
     slug: "overview",
-    camera: [8, -6.5, 17], target: [8, 4.2, 0],
+    camera: [8, -6.5, 17],
+    target: [8, 4.2, 0],
     kind: "intro",
-    eyebrow: "The house",
+    eyebrow: "The manor",
     title: "One floor, five rooms",
     text: "Everything is on the ground floor: two shared rooms at the front, three bedrooms around them, each with its own window onto the garden. Pick a room on the plan, or keep scrolling.",
   },
   {
     slug: "lounge",
-    camera: [3, -2.2, 11.5], target: [3, 2.7, 0.3],
+    camera: [3, -2.2, 11.5],
+    target: [3, 2.7, 0.3],
     kind: "common",
     eyebrow: "Shared",
     title: "The Lounge",
@@ -50,65 +59,70 @@ export const stops: Stop[] = [
   },
   {
     slug: "breakfast-room",
-    camera: [8.5, -2.2, 11.5], target: [8.5, 2.7, 0.3],
+    camera: [8.5, -2.2, 11.5],
+    target: [8.5, 2.7, 0.3],
     kind: "common",
     eyebrow: "Shared",
     title: "The Breakfast Room",
-    text: "One table for everyone. Bread is baked in the village every morning, eggs come from the farm down the lane and the jam is made here in late summer.",
+    text: "One table for everyone. Bread is baked in the city every morning, eggs come from a nearby farm and the jam is made here in season.",
     photo: "/media/rooms/breakfast-room.webp",
-    facts: ["Breakfast 7:30 to 10:30"],
+    facts: ["Breakfast 7:00 to 10:30"],
     amenities: ["Included in every stay", "Vegetarian and gluten-free on request", "Tea and coffee all day"],
   },
   {
     slug: "garden-room",
-    camera: [13.5, -2.2, 11.5], target: [13.5, 2.7, 0.3],
+    camera: [13.5, -2.2, 11.5],
+    target: [13.5, 2.7, 0.3],
     kind: "room",
-    eyebrow: "Room 1",
-    title: "The Garden Room",
-    text: "A double room with a wide window that opens straight onto the lawn. Morning light, a reading chair and the sound of the wood behind the fence.",
+    eyebrow: "Deluxe King",
+    title: "Deluxe King Room",
+    text: "An elegant king room with a wide window opening onto the garden. Morning light, a reading chair and the quiet beyond the fence make this a restful retreat.",
     photo: "/media/rooms/garden-room.webp",
-    facts: ["Sleeps 2", "24 m²", "Double bed"],
+    facts: ["Sleeps 2", "24 m²", "King-size bed"],
     amenities: ["Garden view", "En-suite shower room", "Dresser and mirror", "Linen curtains"],
-    price: 140,
+    price: getRoom("deluxe-king")?.price,
   },
   {
     slug: "linen-room",
-    camera: [12.4, 2.8, 12.5], target: [12.4, 7.8, 0.3],
+    camera: [12.4, 2.8, 12.5],
+    target: [12.4, 7.8, 0.3],
     kind: "room",
-    eyebrow: "Room 2",
-    title: "The Linen Room",
-    text: "Two single beds under two windows: right for friends walking the trails, or for a parent and a child. The desk faces the orchard at the back.",
+    eyebrow: "Deluxe Twin",
+    title: "Deluxe Twin Room",
+    text: "Two single beds under two windows, ideal for friends exploring Islamabad or a parent travelling with a child. The desk faces the orchard at the back.",
     photo: "/media/rooms/linen-room.webp",
     facts: ["Sleeps 2", "33 m²", "Twin beds"],
     amenities: ["Orchard view", "En-suite shower room", "Writing desk", "Space for a travel cot"],
-    price: 120,
+    price: getRoom("deluxe-twin")?.price,
   },
   {
     slug: "courtyard-suite",
-    camera: [6.6, 2.6, 13], target: [6.7, 7.8, 0.3],
+    camera: [6.6, 2.6, 13],
+    target: [6.7, 7.8, 0.3],
     kind: "room",
-    eyebrow: "Room 3",
-    title: "The Courtyard Suite",
-    text: "The largest room in the house: a king-size bed, a sofa by the window and its own bathroom with a freestanding bath. The terrace at the back of the house is a few steps away.",
+    eyebrow: "Executive",
+    title: "Executive Room",
+    text: "The largest room in the manor: a king-size bed, a sofa by the window and its own bathroom with a freestanding bath. The terrace at the back of the manor is a few steps away.",
     photo: "/media/rooms/courtyard-suite.webp",
     facts: ["Sleeps 2", "42 m²", "King-size bed"],
     amenities: ["Bathroom with a freestanding bath", "Sofa and work desk", "Terrace access", "Late check-out included"],
-    price: 210,
+    price: getRoom("executive")?.price,
   },
   {
     slug: "departure",
-    camera: [22, -14, 5], target: [8, 4, 1.5],
+    camera: [22, -14, 5],
+    target: [8, 4, 1.5],
     kind: "outro",
     eyebrow: "Plan your stay",
     title: "Come and stay",
-    text: "Larchford is an hour by train from the city, then a ten-minute walk up the lane. We can pick you up from the station if you let us know your train.",
+    text: "Islamabad is a short drive from the airport and railway station. We can arrange a pickup on request.",
   },
 ];
 
-export const rooms = stops.filter((stop) => stop.kind === "room" || stop.kind === "common");
+export const roomStops = stops.filter((stop) => stop.kind === "room" || stop.kind === "common");
 
 /** Which side of the screen a stop's text sits on: rooms alternate, starting on the right */
 export function cardSide(stop: Stop): "left" | "right" {
-  const index = rooms.indexOf(stop);
+  const index = roomStops.indexOf(stop);
   return index >= 0 && index % 2 === 0 ? "right" : "left";
 }

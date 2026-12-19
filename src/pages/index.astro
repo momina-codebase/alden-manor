@@ -1,32 +1,45 @@
 ---
 import Base from "../layouts/Base.astro";
-import FloorPlan from "../components/FloorPlan.astro";
-import Location from "../components/Location.astro";
+import FloorPlan from "../components/common/FloorPlan.astro";
+import Location from "../components/layout/Location.astro";
 import Tour from "../components/tour/Tour";
-import { stops, rooms, cardSide } from "../data/stops";
+import { stops, cardSide } from "../data/stops";
 import { site, bookingLink, formatPrice } from "../data/site";
+import { rooms, formatPrice as formatRoomPrice } from "../data/rooms";
 import { withBase } from "../lib/paths";
+
+const hotelRooms = rooms.filter((room) => room.hasTour);
+const bookingRoomSlugs: Record<string, string> = {
+  "garden-room": "deluxe-king",
+  "linen-room": "deluxe-twin",
+  "courtyard-suite": "executive",
+};
 
 const schema = {
   "@context": "https://schema.org",
-  "@type": "BedAndBreakfast",
+  "@type": "Hotel",
   name: site.name,
   description: site.description,
   email: site.email,
+  telephone: site.phone,
   url: Astro.site?.href,
   image: new URL(withBase("/media/rooms/exterior.webp"), Astro.site).href,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: site.address[0],
+    addressLocality: site.address[1],
+    addressCountry: site.address[2],
+  },
   checkinTime: "15:00",
-  checkoutTime: "11:00",
-  numberOfRooms: rooms.filter((room) => room.kind === "room").length,
-  makesOffer: rooms
-    .filter((room) => room.price)
-    .map((room) => ({
-      "@type": "Offer",
-      name: room.title,
-      price: room.price,
-      priceCurrency: site.currency,
-      url: bookingLink(room),
-    })),
+  checkoutTime: "12:00",
+  numberOfRooms: hotelRooms.length,
+  makesOffer: hotelRooms.map((room) => ({
+    "@type": "Offer",
+    name: room.name,
+    price: room.price,
+    priceCurrency: room.currency,
+    url: bookingLink(room),
+  })),
 };
 ---
 
@@ -51,8 +64,8 @@ const schema = {
               <h1>{stop.title}</h1>
               <p class="hero__text">{stop.text}</p>
               <div class="hero__actions">
-                <a class="button" href={bookingLink()} rel="noopener">Book a stay</a>
-                <a class="button button--ghost" href="#overview">Walk through the house</a>
+                <a class="button" href="/booking" rel="noopener">Book a stay</a>
+                <a class="button button--ghost" href="#overview">Walk through the manor</a>
               </div>
             </div>
           ) : (
@@ -83,8 +96,8 @@ const schema = {
                     <div>
                       <dt>Rooms</dt>
                       <dd>
-                        {rooms.filter((r) => r.price).map((r) => (
-                          <span class="practical__line">{r.title.replace(/^The /, "")} from {formatPrice(r.price!)}</span>
+                        {hotelRooms.map((r) => (
+                          <span class="practical__line">{r.name} from {formatRoomPrice(r.price)}</span>
                         ))}
                       </dd>
                     </div>
@@ -93,12 +106,18 @@ const schema = {
                 {stop.price && (
                   <div class="card__book">
                     <p class="price"><span>from</span> {formatPrice(stop.price)} <span>/ night</span></p>
-                    <a class="button" href={bookingLink(stop)} rel="noopener">Book this room</a>
+                    <a
+  class="button"
+  href={`/booking?room=${bookingRoomSlugs[stop.slug] ?? stop.slug}`}
+  rel="noopener"
+>
+  Book this room
+</a>
                   </div>
                 )}
                 {stop.kind === "outro" && (
                   <div class="card__book">
-                    <a class="button" href={bookingLink()} rel="noopener">Book a stay</a>
+                    <a class="button" href="/booking" rel="noopener">Book a stay</a>
                     <a class="button button--ghost" href={`mailto:${site.email}`}>{site.email}</a>
                   </div>
                 )}
@@ -113,10 +132,22 @@ const schema = {
   <Location />
 
   <footer class="footer">
-    <p>{site.name}, {site.village}</p>
-    <p>All rooms are rendered from the 3D model of the house.</p>
-    <a href="#arrival">Back to the start</a>
+    <div class="footer__content">
+      <div class="footer__brand">{site.name.toUpperCase()}</div>
+      <div class="footer__tagline">
+        A place to pause. <em class="footer__tagline-em">A stay to remember.</em>
+      </div>
+      <div class="footer__location">{site.city}, {site.country}</div>
+      <div class="footer__fine">
+        <span id="footer-year"></span> {site.name.toUpperCase()} · ALL RIGHTS RESERVED
+      </div>
+    </div>
   </footer>
+
+  <script>
+    const yearEl = document.getElementById("footer-year") as HTMLElement | null;
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  </script>
 
   <div class="minimap">
     <FloorPlan variant="mini" />

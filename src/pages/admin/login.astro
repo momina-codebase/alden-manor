@@ -1,0 +1,86 @@
+---
+import Base from "../../layouts/Base.astro";
+---
+
+<Base title="Admin login" description="Admin login for Alden Manor staff.">
+  <main id="content" style="padding-top: 10vh; max-width: 420px; margin: 0 auto var(--gutter);">
+    <div class="hero" style="text-align: center; margin-bottom: var(--gutter);">
+      <p class="eyebrow">Administration</p>
+      <h1>Staff login</h1>
+      <p class="hero__text">Sign in to manage rooms, bookings and guest messages.</p>
+    </div>
+
+    <div id="login-card" style="border: 1px solid var(--line); border-radius: var(--radius); padding: 32px 26px; background: var(--card); backdrop-filter: blur(14px);">
+      <form id="admin-login-form" novalidate>
+        <div class="field">
+          <label for="admin-email" class="field-label">Email address</label>
+          <input type="email" id="admin-email" name="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field" style="margin-top: var(--gutter);">
+          <label for="admin-password" class="field-label">Password</label>
+          <input type="password" id="admin-password" name="password" required placeholder="••••••••" />
+        </div>
+        <div style="margin-top: var(--gutter); text-align: right;">
+          <button type="submit" class="button">Sign in</button>
+        </div>
+        <p id="login-error" style="margin-top: 12px; color: var(--error); font-size: 0.85rem; text-align: center; display: none;"></p>
+      </form>
+      <p style="margin-top: 16px; font-size: 0.85rem; color: var(--ink-2); text-align: center;">
+        
+      </p>
+    </div>
+  </main>
+</Base>
+
+<script>
+  const API_BASE = import.meta.env.PUBLIC_API_URL || "http://localhost:5000";
+
+  const form = document.getElementById("admin-login-form") as HTMLFormElement | null;
+  const errorEl = document.getElementById("login-error") as HTMLElement | null;
+
+  if (form) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (errorEl) errorEl.style.display = "none";
+
+      const emailInput = document.getElementById("admin-email") as HTMLInputElement | null;
+      const passwordInput = document.getElementById("admin-password") as HTMLInputElement | null;
+      if (!emailInput || !passwordInput) return;
+
+      const email = emailInput.value;
+      const password = passwordInput.value;
+
+      const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+      if (!submitBtn) return;
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = "Signing in...";
+      submitBtn.disabled = true;
+
+      try {
+        const response = await fetch(`${API_BASE}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error((result as { message?: string }).message || "Login failed");
+        }
+
+        localStorage.setItem("token", (result as { token?: string }).token ?? "");
+        localStorage.setItem("user", JSON.stringify({ id: (result as { id?: string }).id, email: (result as { email?: string }).email, role: (result as { role?: string }).role }));
+
+        window.location.href = "/admin/dashboard";
+      } catch (error) {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+        if (errorEl) {
+          errorEl.textContent = (error as Error).message;
+          errorEl.style.display = "block";
+        }
+      }
+    });
+  }
+</script>
