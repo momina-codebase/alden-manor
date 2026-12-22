@@ -34,10 +34,7 @@ export const checkAvailability = async (req, res) => {
       checkOut,
       available: false,
       reason: "Room is not active",
-      room: {
-        name: room.name,
-        pricePerNight: room.pricePerNight,
-      },
+      room: { name: room.name, pricePerNight: room.pricePerNight },
     });
     return;
   }
@@ -62,20 +59,14 @@ export const checkAvailability = async (req, res) => {
     checkOut: { $gt: start },
   });
 
-  const available = !overlapping;
-
   res.status(200).json({
     roomId,
     checkIn: start,
     checkOut: end,
-    available,
-    room: {
-      name: room.name,
-      pricePerNight: room.pricePerNight,
-    },
+    available: !overlapping,
+    room: { name: room.name, pricePerNight: room.pricePerNight },
   });
 };
-
 
 export const createBooking = async (req, res) => {
   const {
@@ -86,9 +77,9 @@ export const createBooking = async (req, res) => {
     numberOfGuests,
     checkIn,
     checkOut,
+    specialRequests = "",
   } = req.body;
 
-  // Validate required fields
   if (
     !roomId ||
     !guestName ||
@@ -107,7 +98,6 @@ export const createBooking = async (req, res) => {
     throw new Error("Invalid room ID format");
   }
 
-  // Validate email and phone
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(guestEmail)) {
     res.status(400);
@@ -120,14 +110,17 @@ export const createBooking = async (req, res) => {
     throw new Error("Invalid phone number format");
   }
 
-  const guestsInt = Number(numberOfGuests);
+  if (typeof specialRequests !== "string" || specialRequests.length > 1000) {
+    res.status(400);
+    throw new Error("Special requests must be 1000 characters or fewer");
+  }
 
+  const guestsInt = Number(numberOfGuests);
   if (!Number.isInteger(guestsInt) || guestsInt < 1) {
     res.status(400);
     throw new Error("Number of guests must be a valid positive integer");
   }
 
-  // Validate dates
   const start = new Date(checkIn);
   const end = new Date(checkOut);
 
@@ -149,9 +142,7 @@ export const createBooking = async (req, res) => {
     throw new Error("Check-out date must be after check-in date");
   }
 
-  // Find room
   const room = await Room.findById(roomId);
-
   if (!room) {
     res.status(404);
     throw new Error("Room not found");
@@ -164,12 +155,9 @@ export const createBooking = async (req, res) => {
 
   if (guestsInt > room.capacity) {
     res.status(400);
-    throw new Error(
-      `Number of guests exceeds room capacity of ${room.capacity}`
-    );
+    throw new Error(`Number of guests exceeds room capacity of ${room.capacity}`);
   }
 
-  // Check existing reservations
   const overlapping = await Booking.findOne({
     room: roomId,
     status: { $ne: "cancelled" },
@@ -182,36 +170,30 @@ export const createBooking = async (req, res) => {
     throw new Error("Room is already booked for the selected dates");
   }
 
-  // Calculate price using the database room price
-  const numberOfNights = Math.ceil(
-    (end - start) / (1000 * 60 * 60 * 24)
-  );
-
+  const numberOfNights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
   const pricePerNight = room.pricePerNight;
   const totalPrice = numberOfNights * pricePerNight;
 
-  // Generate a unique booking reference
   let bookingReference;
   let exists = true;
-
   while (exists) {
     bookingReference = generateBookingReference();
     exists = await Booking.exists({ bookingReference });
   }
 
-  // Save booking directly without a MongoDB transaction
   const booking = await Booking.create({
     bookingReference,
     room: roomId,
-    guestName,
-    guestEmail,
-    guestPhone,
+    guestName: guestName.trim(),
+    guestEmail: guestEmail.trim(),
+    guestPhone: guestPhone.trim(),
     numberOfGuests: guestsInt,
     checkIn: start,
     checkOut: end,
     numberOfNights,
     pricePerNight,
     totalPrice,
+    specialRequests: specialRequests.trim(),
     status: "pending",
   });
 
@@ -219,12 +201,10 @@ export const createBooking = async (req, res) => {
 };
 
 export const getBookings = async (_req, res) => {
-  const bookings = await Booking.find()
-    .populate("room")
-    .sort({ createdAt: -1 });
-
+  const bookings = await Booking.find().populate("room").sort({ createdAt: -1 });
   res.status(200).json(bookings);
 };
+
 export const getBookingById = async (req, res) => {
   const booking = await Booking.findById(req.params.id).populate("room");
   if (!booking) {
