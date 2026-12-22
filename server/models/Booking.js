@@ -17,6 +17,7 @@ const bookingSchema = new mongoose.Schema(
     numberOfNights: { type: Number, required: true, min: 1 },
     pricePerNight: { type: Number, required: true },
     totalPrice: { type: Number, required: true },
+    specialRequests: { type: String, trim: true, maxlength: 1000, default: "" },
     status: {
       type: String,
       enum: ["pending", "confirmed", "cancelled"],
